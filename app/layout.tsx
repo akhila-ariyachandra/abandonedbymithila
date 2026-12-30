@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Grenze_Gotisch } from "next/font/google";
+import { Barlow_Semi_Condensed, New_Rocker } from "next/font/google";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const barlow = Barlow_Semi_Condensed({
+  variable: "--font-barlow",
   subsets: ["latin"],
+  weight: ["500", "700"],
 });
 
-const grenzeGotisch = Grenze_Gotisch({
-  variable: "--font-grenze-gotisch",
+const newRocker = New_Rocker({
+  variable: "--font-new-rocker",
   subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${grenzeGotisch.variable}`}>
+    <html lang="en" className={`${barlow.variable} ${newRocker.variable}`}>
       <body>{children}</body>
     </html>
   );

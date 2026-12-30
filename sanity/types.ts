@@ -29,23 +29,42 @@ export type GameReference = {
   [internalGroqTypeReferenceTo]?: "game";
 };
 
-export type Game = {
+export type Graveyard = {
   _id: string;
-  _type: "game";
+  _type: "graveyard";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title: string;
-  link: string;
-  cover?: {
+  photo?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     _type: "image";
   };
-  epitaph?: string;
-  abandonedFor?: GameReference;
+  intro?: string;
+  nowPlaying?: {
+    game?: GameReference;
+    thumbnail?: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    };
+    remark?: string;
+  };
+  games?: Array<
+    {
+      _key: string;
+    } & GameReference
+  >;
+  reserved?: Array<{
+    game: GameReference;
+    description?: string;
+    _type: "reservedPlot";
+    _key: string;
+  }>;
 };
 
 export type SanityImageCrop = {
@@ -64,25 +83,23 @@ export type SanityImageHotspot = {
   width: number;
 };
 
-export type Graveyard = {
+export type Game = {
   _id: string;
-  _type: "graveyard";
+  _type: "game";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  photo?: {
+  title: string;
+  link: string;
+  cover?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     _type: "image";
   };
-  intro?: string;
-  games?: Array<
-    {
-      _key: string;
-    } & GameReference
-  >;
+  epitaph?: string;
+  abandonedFor?: GameReference;
 };
 
 export type SanityReleaseMetadata = {
@@ -229,10 +246,10 @@ export type Slug = {
 export type AllSanitySchemaTypes =
   | SanityImageAssetReference
   | GameReference
-  | Game
+  | Graveyard
   | SanityImageCrop
   | SanityImageHotspot
-  | Graveyard
+  | Game
   | SanityReleaseMetadata
   | SystemRelease
   | SanityImagePaletteSwatch
@@ -247,12 +264,14 @@ export type AllSanitySchemaTypes =
 
 // Source: sanity/queries.ts
 // Variable: GRAVEYARD_QUERY
-// Query: *[_id == "graveyard"][0]{  photo,  intro,  "games": games[defined(@->_id)]->{    _id,    title,    link,    epitaph,    cover,    abandonedFor->{ _id, title }  }}
+// Query: *[_id == "graveyard"][0]{  photo,  intro,  nowPlaying{    "title": game->title,    "cover": select(defined(thumbnail.asset) => thumbnail, game->cover),    remark  },  "games": games[defined(@->_id)]->{    _id,    title,    link,    epitaph,    cover,    abandonedFor->{ _id, title, cover }  },  "reserved": reserved[defined(game->_id)]{    "_id": game->_id,    "title": game->title,    "cover": game->cover,    description  }}
 export type GRAVEYARD_QUERY_RESULT =
   | {
       photo: null;
       intro: null;
+      nowPlaying: null;
       games: null;
+      reserved: null;
     }
   | {
       photo: {
@@ -263,6 +282,26 @@ export type GRAVEYARD_QUERY_RESULT =
         _type: "image";
       } | null;
       intro: string | null;
+      nowPlaying: {
+        title: string | null;
+        cover:
+          | {
+              asset: SanityImageAssetReference;
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              _type: "image";
+            }
+          | {
+              asset?: SanityImageAssetReference;
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              _type: "image";
+            }
+          | null;
+        remark: string | null;
+      } | null;
       games: Array<{
         _id: string;
         title: string;
@@ -278,7 +317,26 @@ export type GRAVEYARD_QUERY_RESULT =
         abandonedFor: {
           _id: string;
           title: string;
+          cover: {
+            asset?: SanityImageAssetReference;
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            _type: "image";
+          } | null;
         } | null;
+      }> | null;
+      reserved: Array<{
+        _id: string;
+        title: string;
+        cover: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        } | null;
+        description: string | null;
       }> | null;
     }
   | null;
@@ -286,7 +344,7 @@ export type GRAVEYARD_QUERY_RESULT =
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_id == "graveyard"][0]{\n  photo,\n  intro,\n  "games": games[defined(@->_id)]->{\n    _id,\n    title,\n    link,\n    epitaph,\n    cover,\n    abandonedFor->{ _id, title }\n  }\n}': GRAVEYARD_QUERY_RESULT;
+    '*[_id == "graveyard"][0]{\n  photo,\n  intro,\n  nowPlaying{\n    "title": game->title,\n    "cover": select(defined(thumbnail.asset) => thumbnail, game->cover),\n    remark\n  },\n  "games": games[defined(@->_id)]->{\n    _id,\n    title,\n    link,\n    epitaph,\n    cover,\n    abandonedFor->{ _id, title, cover }\n  },\n  "reserved": reserved[defined(game->_id)]{\n    "_id": game->_id,\n    "title": game->title,\n    "cover": game->cover,\n    description\n  }\n}': GRAVEYARD_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
