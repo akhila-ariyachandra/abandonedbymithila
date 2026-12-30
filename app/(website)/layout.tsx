@@ -2,6 +2,7 @@ import { VisualEditing } from "next-sanity/visual-editing";
 import { draftMode } from "next/headers";
 import { type ReactNode } from "react";
 
+import { BackgroundPictures } from "@/components/background-pictures";
 import { ExitDraftMode } from "@/components/exit-draft-mode";
 import { SanityLive } from "@/sanity/live";
 
@@ -13,6 +14,7 @@ export default async function WebsiteLayout({ children }: { children: ReactNode 
 
   return (
     <>
+      <BackgroundPictures />
       {children}
       <SanityLive includeDrafts={isDraftMode} />
       {isDraftMode && (

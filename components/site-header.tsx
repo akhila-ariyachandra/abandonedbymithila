@@ -1,21 +1,26 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
+
+import nightHill from "@/public/graveyard/night-hill.webp";
 
 type SiteHeaderProps = {
   intro: string;
-  photoUrl: string;
+  /** A URL from the Studio, or the picture that ships with the site. */
+  photo: string | StaticImageData;
   /** The game he is on now, and a word on how long that will last. */
   nowPlaying: { title: string | undefined; thumbnailUrl: string | null; remark: string };
 };
 
-export function SiteHeader({ intro, photoUrl, nowPlaying }: SiteHeaderProps) {
+export function SiteHeader({ intro, photo, nowPlaying }: SiteHeaderProps) {
   return (
     <header className="legible pt-14 lg:pt-22">
       <div className="night-sky">
         <Image
-          src="/graveyard/night-hill.webp"
+          src={nightHill}
           alt=""
           fill
           preload
+          fetchPriority="high"
+          placeholder="blur"
           sizes="(min-width: 91rem) 100vw, 91rem"
           className="object-cover object-[70%_50%]"
         />
@@ -34,12 +39,14 @@ export function SiteHeader({ intro, photoUrl, nowPlaying }: SiteHeaderProps) {
         {/* He stands behind the bar below, so his lower edge has to reach past this header. */}
         <div className="relative -mt-24 -mb-20 shrink-0 self-end md:-mt-4 md:-mb-28">
           <Image
-            src={photoUrl}
+            src={photo}
             alt="Mithila, hand on his chin, thinking about what to start next"
             width={1000}
             height={911}
             sizes="(min-width: 64rem) 27rem, 18rem"
             preload
+            fetchPriority="high"
+            placeholder={typeof photo === "string" ? "empty" : "blur"}
             className="-mr-14 h-60 w-auto max-w-none mask-[linear-gradient(#000_88%,transparent)] md:mr-0 md:h-88 xl:h-96"
           />
           {nowPlaying.title && <NowPlaying {...nowPlaying} title={nowPlaying.title} />}

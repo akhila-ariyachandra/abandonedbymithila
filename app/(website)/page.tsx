@@ -64,7 +64,7 @@ async function CachedHomePage({ perspective, stega }: DynamicFetchOptions) {
     <div className="relative isolate overflow-x-clip">
       <SiteHeader
         intro={data?.intro ?? DEFAULT_INTRO}
-        photoUrl={data?.photo?.asset ? imageUrl(data.photo, 1000, 911) : thinkingPhoto.src}
+        photo={data?.photo?.asset ? imageUrl(data.photo, 1000, 911) : thinkingPhoto}
         nowPlaying={nowPlaying}
       />
       <main className="pt-8 pb-20">

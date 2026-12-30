@@ -1,6 +1,11 @@
 import { Toggle } from "@ui-sdk/react/toggle";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 
+import gothicStone from "@/public/graveyard/stone-gothic.webp";
+import roundStone from "@/public/graveyard/stone-round.webp";
+import shoulderStone from "@/public/graveyard/stone-shoulder.webp";
+
+import { optimizedUrl } from "./optimized-url";
 import { type ReservedPlot } from "./reserved-plots";
 
 export type Grave = {
@@ -12,7 +17,11 @@ export type Grave = {
   abandonedFor: { _id: string; title: string; thumbnailUrl: string | null } | null;
 };
 
-const SHAPES = ["round", "gothic", "shoulder"] as const;
+const STONES = [
+  { shape: "round", picture: roundStone, url: optimizedUrl(roundStone, 400) },
+  { shape: "gothic", picture: gothicStone, url: optimizedUrl(gothicStone, 400) },
+  { shape: "shoulder", picture: shoulderStone, url: optimizedUrl(shoulderStone, 400) },
+] as const;
 const TITLE = "font-display text-[1.75rem] leading-none font-normal text-balance wrap-anywhere";
 
 type GraveEntryProps = {
@@ -26,6 +35,7 @@ type GraveEntryProps = {
 
 export function GraveEntry({ grave, index, successor, isLit, onLitChange }: GraveEntryProps) {
   const { abandonedFor } = grave;
+  const stone = STONES[index % STONES.length] ?? STONES[0];
 
   return (
     <li
@@ -34,7 +44,8 @@ export function GraveEntry({ grave, index, successor, isLit, onLitChange }: Grav
       data-lit={isLit ? "" : undefined}
       className="grave @container scroll-mt-8"
     >
-      <div className="stone" data-shape={SHAPES[index % SHAPES.length]}>
+      <div className="stone" data-shape={stone.shape} style={{ "--stone": `url("${stone.url}")` }}>
+        <StoneFace picture={stone.picture} url={stone.url} />
         <div className="candlelight" />
         <div className="recess">
           {grave.coverUrl ? (
@@ -93,6 +104,29 @@ export function GraveEntry({ grave, index, successor, isLit, onLitChange }: Grav
         </span>
       </Toggle>
     </li>
+  );
+}
+
+/**
+ * CSS draws the stone on this image as a border, so it can stretch to fit the text. The image itself
+ * is there to preload the file and to show a blurred stone until it arrives.
+ */
+function StoneFace({ picture, url }: { picture: StaticImageData; url: string }) {
+  return (
+    <Image
+      src={url}
+      alt=""
+      width={picture.width}
+      height={picture.height}
+      // The URL is optimized already, and has to stay the same as the one in `--stone`.
+      unoptimized
+      preload
+      placeholder="blur"
+      blurDataURL={picture.blurDataURL}
+      // Also makes the blur fill the whole stone.
+      style={{ objectFit: "fill" }}
+      className="stone-face"
+    />
   );
 }
 
