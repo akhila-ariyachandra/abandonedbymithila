@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Abandoned by Mithila</title>
+  <path fill="#6f7f85" d="M32 416V224a224 224 0 0 1 448 0v192z" />
+  <path fill="#b4c0c3" d="M48 416V224a208 208 0 0 1 416 0v192z" />
+  <rect fill="#7f8f95" y="416" width="512" height="96" rx="16" />
+  <path fill="#cbd4d6" d="M16 416h480a16 16 0 0 1 16 16v16H0v-16a16 16 0 0 1 16-16z" />
+  <path fill="#0b0f10" d="M84 128h76l96 112 96-112h76q-12 14-12 34v154q0 20 14 36l-46 10-32-32V224l-96 108-96-108v106l-32 32-46-10q14-16 14-36V162q0-20-12-34z" />
+</svg>
