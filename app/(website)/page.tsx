@@ -1,3 +1,4 @@
+import { ProfilePageJsonLd } from "next-seo";
 import { cacheLife } from "next/cache";
 import { draftMode } from "next/headers";
 import { Suspense } from "react";
@@ -13,6 +14,14 @@ const DEFAULT_INTRO =
   "Here lie the games Mithila swore he would finish, right up until he saw another one.";
 
 const DEFAULT_REMARK = "but probably not for long";
+
+/** Tells search engines which Mithila this is. */
+const MITHILA = {
+  "@type": "Person" as const,
+  name: "Mithila Panagoda",
+  url: "https://www.linkedin.com/in/mithila-panagoda/",
+  sameAs: ["https://www.linkedin.com/in/mithila-panagoda/", "https://mithila.dev/"],
+};
 
 export default async function HomePage() {
   const { isEnabled: isDraftMode } = await draftMode();
@@ -74,6 +83,7 @@ async function CachedHomePage({ perspective, stega }: DynamicFetchOptions) {
 
   return (
     <div className="relative isolate overflow-x-clip">
+      <ProfilePageJsonLd mainEntity={{ ...MITHILA, ...(photo && { image: photo.url }) }} />
       <SiteHeader intro={data?.intro ?? DEFAULT_INTRO} photo={photo} nowPlaying={nowPlaying} />
       <main className="pt-8 pb-20">
         <div className="mx-auto max-w-7xl px-6 sm:px-8">
