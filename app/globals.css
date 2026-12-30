@@ -13,7 +13,6 @@
   --color-ink: #f4f1ea;
   --color-accent: #ffb65c;
   --color-panel: #171d25;
-  --color-panel-raised: #26333f;
   --color-online: #a5d63a;
   --color-lettering: #f4f1ea;
 }
@@ -22,6 +21,8 @@
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
   }
 
   body {
@@ -47,6 +48,12 @@
     display: grid;
     gap: 3.5rem var(--column-gap);
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+
+    /* The outer stones line up with the bar above them. */
+    @media (width >= 75rem) {
+      grid-template-columns: repeat(3, 21rem);
+      justify-content: space-between;
+    }
   }
 
   /* Stones in a row share a height, set by whoever has the most to say. */
@@ -75,7 +82,7 @@
     padding: calc(var(--stone-width) * (var(--cap) / 800 + 0.03)) calc(var(--stone-width) * 0.15)
       calc(var(--stone-width) * (var(--base) / 800 + 0.02));
     color: var(--color-lettering);
-    font-size: 1.15rem;
+    font-size: 1.125rem;
     font-weight: 500;
     line-height: 1.3;
     text-align: center;
@@ -126,6 +133,13 @@
     --x: 0.315;
     --y: 0.3024;
     --w: 0.3663;
+  }
+
+  /* The title's link covers the whole stone, down to the plinth where the candle stands. */
+  .stone-link::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(var(--stone-width) * var(--base) / 800);
   }
 
   .recess {
@@ -243,23 +257,11 @@
     }
   }
 
-  .notification {
-    animation: notification-arrives 520ms 900ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .notification,
     .grave[data-lit] .halo,
     .grave[data-lit] .flame {
       animation: none;
     }
-  }
-}
-
-@keyframes notification-arrives {
-  from {
-    opacity: 0;
-    transform: translateX(60vw);
   }
 }
 

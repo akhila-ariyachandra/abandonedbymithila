@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { GraveEntry, LowRelief, ReservedEntry, type Grave } from "./grave-entry";
 import { type ReservedPlot } from "./reserved-plots";
+import { useSearchParam } from "./use-search-param";
 
 type GraveyardProps = {
   graves: Grave[];
@@ -12,7 +13,7 @@ type GraveyardProps = {
 };
 
 export function Graveyard({ graves, reservedPlots }: GraveyardProps) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useSearchParam();
   const [litIds, setLitIds] = useState<ReadonlySet<string>>(() => new Set());
 
   const setLit = (id: string, isLit: boolean) => {
@@ -71,20 +72,23 @@ export function Graveyard({ graves, reservedPlots }: GraveyardProps) {
   }
 
   const term = search.trim().toLowerCase();
-  const visible = graves.filter((grave) =>
-    [grave.title, grave.abandonedFor?.title].some((title) => title?.toLowerCase().includes(term)),
-  );
-  const visibleIds = new Set(visible.map((grave) => grave._id));
+  // Numbered before filtering, so a grave keeps its stone while someone searches.
+  const visible = graves
+    .map((grave, index) => ({ grave, index }))
+    .filter(({ grave }) =>
+      [grave.title, grave.abandonedFor?.title].some((title) => title?.toLowerCase().includes(term)),
+    );
+  const visibleIds = new Set(visible.map(({ grave }) => grave._id));
   const reserved = term ? [] : reservedPlots;
   const reservedIds = new Set(reserved.map((plot) => plot.id));
 
   return (
     <>
       <LowRelief />
-      <div className="legible mb-10 flex flex-col gap-2 rounded-[2rem] bg-panel/60 p-2.5 backdrop-blur-sm md:flex-row md:items-center md:rounded-full">
+      <div className="legible mb-10 flex flex-col gap-2 rounded-[2.125rem] bg-panel/60 p-2.5 backdrop-blur-sm md:flex-row md:items-center">
         <p
           role="status"
-          className="flex-1 px-3.5 py-1.5 font-display text-[1.6rem] leading-tight text-balance md:px-5 md:text-[1.4rem] lg:px-6 lg:text-[1.8rem] xl:text-[2.1rem]"
+          className="flex-1 px-3.5 py-1.5 font-display text-2xl leading-tight text-balance md:text-[1.75rem]"
         >
           {term
             ? `${String(visible.length)} of ${String(graves.length)} graves`
@@ -108,7 +112,7 @@ export function Graveyard({ graves, reservedPlots }: GraveyardProps) {
         </p>
       ) : (
         <ul className="graves">
-          {visible.map((grave, index) => (
+          {visible.map(({ grave, index }) => (
             <GraveEntry
               key={grave._id}
               grave={grave}

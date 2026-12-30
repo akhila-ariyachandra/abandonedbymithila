@@ -80,8 +80,8 @@ async function CachedHomePage({ perspective, stega }: DynamicFetchOptions) {
           <Graveyard graves={graves} reservedPlots={reservedPlots} />
         </div>
       </main>
-      <footer className="legible bg-linear-to-b from-transparent to-field px-6 pt-6 pb-16 text-center text-xl font-medium text-balance">
-        <p className="mb-4 font-display text-4xl font-normal">
+      <footer className="legible bg-linear-to-b from-transparent to-field px-6 pt-6 pb-16 text-center text-lg font-medium text-balance">
+        <p className="mb-4 font-display text-[1.75rem] leading-tight font-normal">
           You made it to the end. He never has.
         </p>
         Inspired by{" "}

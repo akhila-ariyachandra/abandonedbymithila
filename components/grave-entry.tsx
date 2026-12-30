@@ -62,7 +62,7 @@ export function GraveEntry({ grave, index, successor, isLit, onLitChange }: Grav
         <div className="my-auto flex flex-col gap-2.5">
           <h2 className={TITLE}>
             <a
-              className="text-inherit no-underline decoration-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              className="stone-link text-inherit no-underline decoration-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
               href={grave.link}
             >
               {grave.title}
@@ -73,7 +73,7 @@ export function GraveEntry({ grave, index, successor, isLit, onLitChange }: Grav
               Abandoned for{" "}
               {successor ? (
                 <a
-                  className="font-bold text-inherit underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="relative z-1 font-bold text-inherit underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   href={`#${abandonedFor._id}`}
                 >
                   {abandonedFor.title}

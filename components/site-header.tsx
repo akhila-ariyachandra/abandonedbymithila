@@ -26,7 +26,7 @@ export function SiteHeader({ intro, photo, nowPlaying }: SiteHeaderProps) {
       </div>
       <div className="mx-auto flex max-w-7xl flex-col px-6 pb-6 sm:px-8 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="font-display text-[clamp(2.9rem,13.2vw,6rem)] leading-none font-normal uppercase md:text-[clamp(3.5rem,8vw,6rem)]">
+          <h1 className="font-display text-[clamp(2.5rem,13.2vw,6rem)] leading-none font-normal uppercase md:text-[clamp(3.5rem,8vw,6rem)]">
             Abandoned
             <br />
             by Mithila
@@ -36,7 +36,7 @@ export function SiteHeader({ intro, photo, nowPlaying }: SiteHeaderProps) {
           </p>
         </div>
         {/* He stands behind the bar below, so his lower edge has to reach past this header. */}
-        <div className="relative -mt-24 -mb-20 shrink-0 self-end md:-mt-4 md:-mb-28">
+        <div className="relative -mt-24 -mb-20 flex shrink-0 justify-end max-[22.5rem]:-mt-14 md:-mt-4 md:-mb-28">
           {photo ? (
             <Image
               src={photo.url}
@@ -48,7 +48,7 @@ export function SiteHeader({ intro, photo, nowPlaying }: SiteHeaderProps) {
               fetchPriority="high"
               placeholder={photo.blurDataUrl ? "blur" : "empty"}
               blurDataURL={photo.blurDataUrl ?? undefined}
-              className="-mr-14 h-60 w-auto max-w-none mask-[linear-gradient(#000_88%,transparent)] md:mr-0 md:h-88 xl:h-96"
+              className="-mr-14 h-[min(15rem,61vw)] w-auto max-w-none mask-[linear-gradient(#000_88%,transparent)] md:mr-0 md:h-88 xl:h-96"
             />
           ) : (
             <div className="h-60 w-52 md:h-88 md:w-96 xl:h-96" />
@@ -68,7 +68,7 @@ type NowPlayingProps = {
 
 function NowPlaying({ title, thumbnailUrl, remark }: NowPlayingProps) {
   return (
-    <div className="notification absolute bottom-8 -left-22 flex w-max max-w-54 items-center gap-2 border-l-3 border-online bg-linear-to-r from-panel-raised/70 to-panel/65 p-1.5 pr-3 text-[0.8125rem] leading-tight shadow-xl shadow-black/50 backdrop-blur-md md:bottom-17 md:left-0 lg:bottom-[7.1rem] lg:-left-20">
+    <div className="absolute bottom-8 left-0 flex w-max max-w-60 items-center gap-2 bg-panel/75 p-1.5 pr-3 text-sm leading-tight backdrop-blur-md md:bottom-17 md:left-6 lg:bottom-[7.1rem] lg:-left-20">
       {thumbnailUrl && (
         <Image
           src={thumbnailUrl}
@@ -80,7 +80,7 @@ function NowPlaying({ title, thumbnailUrl, remark }: NowPlayingProps) {
       )}
       <p className="min-w-0">
         <span className="font-bold">Mithila</span> is now playing{" "}
-        <strong className="block text-base leading-tight font-bold wrap-anywhere text-online">
+        <strong className="block text-lg leading-tight font-bold wrap-anywhere text-online">
           {title}
         </strong>{" "}
         {remark}
