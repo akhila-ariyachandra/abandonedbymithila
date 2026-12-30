@@ -9,3 +9,12 @@ trustPolicyIgnoreAfter: 43200 # 1 month
 overrides:
   # 3.35.2 fails `trustPolicy`: it has no provenance and is under 30 days old. Remove once it ages past `trustPolicyIgnoreAfter`.
   "@sanity/cli>@vercel/frameworks": 3.35.1
+
+permissions:
+  "@ui-sdk/core":
+    skills: true
+
+skills:
+  dirs:
+    - .agents/skills
+    - .claude/skills
