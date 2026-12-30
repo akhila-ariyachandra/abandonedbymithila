@@ -64,6 +64,8 @@ export function GraveEntry({ grave, index, successor, isLit, onLitChange }: Grav
             <a
               className="stone-link text-inherit no-underline decoration-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
               href={grave.link}
+              target="_blank"
+              rel="nofollow noopener noreferrer"
             >
               {grave.title}
             </a>
