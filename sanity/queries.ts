@@ -1,5 +1,8 @@
 import { defineQuery } from "next-sanity";
 
+/** Lets the publish webhook refresh everything that uses the query below. */
+export const GRAVEYARD_TAG = "graveyard";
+
 export const GRAVEYARD_QUERY = defineQuery(`*[_id == "graveyard"][0]{
   photo{ ..., "blurDataUrl": asset->metadata.lqip },
   intro,

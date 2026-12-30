@@ -7,7 +7,7 @@ import { findReservedPlots } from "@/components/reserved-plots";
 import { SiteHeader } from "@/components/site-header";
 import { imageUrl } from "@/sanity/image";
 import { getDynamicFetchOptions, sanityFetch, type DynamicFetchOptions } from "@/sanity/live";
-import { GRAVEYARD_QUERY } from "@/sanity/queries";
+import { GRAVEYARD_QUERY, GRAVEYARD_TAG } from "@/sanity/queries";
 
 const DEFAULT_INTRO =
   "Here lie the games Mithila swore he would finish, right up until he saw another one.";
@@ -37,10 +37,15 @@ async function DraftHomePage() {
 async function CachedHomePage({ perspective, stega }: DynamicFetchOptions) {
   "use cache";
 
-  // Sanity Live only refreshes the page while someone has it open, so also check every few minutes.
+  // The publish webhook and Sanity Live refresh the page. This is the fallback if both miss a change.
   cacheLife({ revalidate: 300 });
 
-  const { data } = await sanityFetch({ query: GRAVEYARD_QUERY, perspective, stega });
+  const { data } = await sanityFetch({
+    query: GRAVEYARD_QUERY,
+    perspective,
+    stega,
+    tags: [GRAVEYARD_TAG],
+  });
   const graves = (data?.games ?? []).map(({ cover, ...game }) => ({
     ...game,
     coverUrl: cover?.asset ? imageUrl(cover, 432, 648) : null,
