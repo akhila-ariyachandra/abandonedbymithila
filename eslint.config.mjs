@@ -66,6 +66,14 @@ export default defineConfig(
     },
   },
   nextVitals,
+  {
+    // `ImageResponse` can only draw a plain `<img>`. The rule exempts this file itself, but not on Windows,
+    // so a disable comment would be needed there and reported as unused on Linux.
+    files: ["app/**/opengraph-image.tsx"],
+    rules: {
+      "@next/next/no-img-element": "off",
+    },
+  },
   eslintReact.configs["strict-type-checked"],
   eslintReact.configs["disable-conflict-eslint-plugin-react"],
   eslintReact.configs["disable-conflict-eslint-plugin-react-hooks"],

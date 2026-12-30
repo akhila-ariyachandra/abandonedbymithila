@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- `ImageResponse` can only draw a plain `<img>`. */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
