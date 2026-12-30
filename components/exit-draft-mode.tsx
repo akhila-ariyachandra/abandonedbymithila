@@ -12,10 +12,10 @@ export function ExitDraftMode() {
   }
 
   return (
-    <form action={exitDraftMode} className="fixed right-4 bottom-4">
+    <form action={exitDraftMode} className="fixed right-4 bottom-4 z-40">
       <Button
         type="submit"
-        className="rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+        className="rounded-none bg-ink px-4 py-2 text-base font-bold text-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Exit draft preview
       </Button>

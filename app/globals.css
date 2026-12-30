@@ -3,18 +3,19 @@
 @import "@ui-sdk/core/web.css" layer(components);
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-grenze-gotisch);
+  --font-sans: var(--font-barlow);
+  --font-display: var(--font-new-rocker);
 }
 
+/* Night grass, candlelight and ivory. The covers bring every other color. */
 @theme {
-  --color-ground: #141c1b;
-  --color-foreground: #e9ece6;
-  --color-muted: #a5b0aa;
-  --color-line: #2f3b38;
-  --color-edge: #71807a;
-  --color-stone: #b4b9b3;
-  --color-ink: #1c2422;
+  --color-field: #141f20;
+  --color-ink: #f4f1ea;
+  --color-accent: #ffb65c;
+  --color-panel: #171d25;
+  --color-panel-raised: #26333f;
+  --color-online: #a5d63a;
+  --color-lettering: #f4f1ea;
 }
 
 @layer base {
@@ -24,8 +25,8 @@
   }
 
   body {
-    background: var(--color-ground);
-    color: var(--color-foreground);
+    background: var(--color-field) url("/graveyard/lawn.webp") center top / 77.5rem auto;
+    color: var(--color-ink);
     font-family: var(--font-sans), sans-serif;
   }
 
@@ -33,5 +34,249 @@
     html {
       scroll-behavior: auto;
     }
+  }
+}
+
+@layer components {
+  .graves {
+    --column-gap: 2rem;
+
+    display: grid;
+    gap: 3.5rem var(--column-gap);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+
+  /* Stones in a row share a height, set by whoever has the most to say. */
+  .grave {
+    --stone-width: min(21rem, 100cqw);
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Each photo is cut in three: the top with its carved recess, a middle that stretches to fit the
+     text, and the plinth. `--cap` and `--base` are where to cut, in pixels of an 800 wide image. */
+  .stone {
+    --cap: 703;
+    --base: 179;
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    width: var(--stone-width);
+    min-height: calc(var(--stone-width) * 1.62);
+    margin-inline: auto;
+    padding: calc(var(--stone-width) * (var(--cap) / 800 + 0.03)) calc(var(--stone-width) * 0.15)
+      calc(var(--stone-width) * (var(--base) / 800 + 0.02));
+    color: var(--color-lettering);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  }
+
+  .stone:not([data-shape="reserved"])::before,
+  .candlelight {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 0 solid transparent;
+    border-image: var(--stone) var(--cap) 0 var(--base) 0 fill /
+      calc(var(--stone-width) * var(--cap) / 800) 0 calc(var(--stone-width) * var(--base) / 800) 0
+      stretch;
+    pointer-events: none;
+  }
+
+  /* `--x`, `--y` and `--w` place the recess, as fractions of the stone's width. It is always 2:3. */
+  .stone[data-shape="round"] {
+    --stone: url("/graveyard/stone-round.webp");
+    --x: 0.315;
+    --y: 0.2682;
+    --w: 0.3688;
+  }
+
+  .stone[data-shape="gothic"] {
+    --stone: url("/graveyard/stone-gothic.webp");
+    --cap: 798;
+    --base: 162;
+    --x: 0.305;
+    --y: 0.3679;
+    --w: 0.3875;
+  }
+
+  .stone[data-shape="shoulder"] {
+    --stone: url("/graveyard/stone-shoulder.webp");
+    --cap: 724;
+    --base: 144;
+    --x: 0.315;
+    --y: 0.3024;
+    --w: 0.3663;
+  }
+
+  .recess {
+    position: absolute;
+    top: calc(var(--stone-width) * var(--y));
+    left: calc(var(--stone-width) * var(--x));
+    width: calc(var(--stone-width) * var(--w));
+    aspect-ratio: 2 / 3;
+
+    /* The edge of the recess casts a thin shadow on the picture. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow:
+        inset 2px 3px 4px rgb(0 0 0 / 0.5),
+        inset -1px -1px 1px rgb(255 255 255 / 0.25);
+    }
+  }
+
+  /* Full color, lit as a faint relief, and just thin enough for some of the stone's grain to show. */
+  .carved {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: url("#low-relief");
+    opacity: 0.93;
+  }
+
+  /* Melts into the lawn that runs down the rest of the page. */
+  .night-sky {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: max(39rem, 42.86vw);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+
+  /* The ground a stone stands on: its shadow, and a few blades in front of the plinth. */
+  .ground {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: calc(var(--stone-width) * 1.12);
+    height: 2.9rem;
+    margin: -2.25rem auto 0;
+    background: url("/graveyard/grass.webp") repeat-x 0 100% / 26rem 100%;
+    filter: saturate(0.85) hue-rotate(24deg) brightness(1.2);
+    mask-image:
+      linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+      linear-gradient(#000 60%, transparent 98%);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+
+  .stone::after {
+    content: "";
+    position: absolute;
+    inset: auto -14% -2.6rem -5%;
+    z-index: -2;
+    height: 6rem;
+    background: radial-gradient(
+      closest-side,
+      rgb(4 10 12 / 0.85),
+      rgb(4 10 12 / 0.45) 55%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .stone[data-shape="reserved"]::after {
+    content: none;
+  }
+
+  .legible {
+    text-shadow: 0 1px 3px rgb(4 12 14 / 0.75);
+  }
+
+  .candlelight {
+    filter: sepia(1) saturate(2.6) hue-rotate(-14deg) brightness(1.02);
+    mask-image: radial-gradient(circle at 12% 94%, #000 7%, rgb(0 0 0 / 0.4) 24%, transparent 66%);
+    opacity: 0;
+    transition: opacity 900ms;
+  }
+
+  .halo {
+    background: radial-gradient(
+      closest-side,
+      rgb(255 160 70 / 0.75),
+      rgb(255 138 69 / 0.26) 42%,
+      transparent
+    );
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 500ms;
+    pointer-events: none;
+  }
+
+  .flame {
+    opacity: 0;
+    transform-origin: 50% 100%;
+    transition: opacity 300ms;
+  }
+
+  .grave[data-lit] {
+    & .candlelight,
+    & .halo,
+    & .flame {
+      opacity: 1;
+    }
+
+    & .halo,
+    & .flame {
+      animation: flicker 3.4s 500ms infinite;
+    }
+  }
+
+  .notification {
+    animation: notification-arrives 520ms 900ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .notification,
+    .grave[data-lit] .halo,
+    .grave[data-lit] .flame {
+      animation: none;
+    }
+  }
+}
+
+@keyframes notification-arrives {
+  from {
+    opacity: 0;
+    transform: translateX(60vw);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  22% {
+    opacity: 0.86;
+    scale: 0.97 0.94;
+  }
+
+  31% {
+    opacity: 0.97;
+    scale: 1 1.04;
+  }
+
+  58% {
+    opacity: 0.9;
+    scale: 0.98 0.98;
+  }
+
+  66% {
+    opacity: 1;
+    scale: 1.01 1.05;
   }
 }
