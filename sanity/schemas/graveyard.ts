@@ -61,7 +61,7 @@ export const graveyard = defineType({
       name: "reserved",
       title: "Reserved plots",
       description:
-        "Blank stones for games he hasn't abandoned yet. Games picked under “Abandoned for” get a plot by themselves, and a plot disappears once its game is added to the abandoned games.",
+        "Blank stones for games he hasn't abandoned yet. Only the games listed here get one, and a plot disappears once its game is added to the abandoned games.",
       type: "array",
       of: [
         defineArrayMember({

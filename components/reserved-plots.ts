@@ -14,7 +14,7 @@ type ReservedInStudio = {
   description: string | null;
 };
 
-/** The plots listed in the Studio, then any game he left another one for. Buried games lose theirs. */
+/** Only the plots listed in the Studio. Buried games lose theirs. */
 export function findReservedPlots(graves: Grave[], reservedInStudio: ReservedInStudio[]) {
   const buriedIds = new Set(graves.map((grave) => grave._id));
   const plots = new Map<string, ReservedPlot>();
@@ -26,19 +26,9 @@ export function findReservedPlots(graves: Grave[], reservedInStudio: ReservedInS
   }
 
   for (const { title, abandonedFor } of graves) {
-    if (!abandonedFor || buriedIds.has(abandonedFor._id)) {
-      continue;
+    if (abandonedFor) {
+      plots.get(abandonedFor._id)?.leftBehind.push(title);
     }
-
-    const plot = plots.get(abandonedFor._id) ?? {
-      id: abandonedFor._id,
-      title: abandonedFor.title,
-      description: null,
-      leftBehind: [],
-    };
-
-    plot.leftBehind.push(title);
-    plots.set(plot.id, plot);
   }
 
   return [...plots.values()];
