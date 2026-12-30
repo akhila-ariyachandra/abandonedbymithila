@@ -36,6 +36,7 @@ export type Game = {
   _updatedAt: string;
   _rev: string;
   title: string;
+  link: string;
   cover?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -246,7 +247,7 @@ export type AllSanitySchemaTypes =
 
 // Source: sanity/queries.ts
 // Variable: GRAVEYARD_QUERY
-// Query: *[_id == "graveyard"][0]{  photo,  intro,  "games": games[defined(@->_id)]->{    _id,    title,    epitaph,    cover,    abandonedFor->{ _id, title }  }}
+// Query: *[_id == "graveyard"][0]{  photo,  intro,  "games": games[defined(@->_id)]->{    _id,    title,    link,    epitaph,    cover,    abandonedFor->{ _id, title }  }}
 export type GRAVEYARD_QUERY_RESULT =
   | {
       photo: null;
@@ -265,6 +266,7 @@ export type GRAVEYARD_QUERY_RESULT =
       games: Array<{
         _id: string;
         title: string;
+        link: string;
         epitaph: string | null;
         cover: {
           asset?: SanityImageAssetReference;
@@ -284,7 +286,7 @@ export type GRAVEYARD_QUERY_RESULT =
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_id == "graveyard"][0]{\n  photo,\n  intro,\n  "games": games[defined(@->_id)]->{\n    _id,\n    title,\n    epitaph,\n    cover,\n    abandonedFor->{ _id, title }\n  }\n}': GRAVEYARD_QUERY_RESULT;
+    '*[_id == "graveyard"][0]{\n  photo,\n  intro,\n  "games": games[defined(@->_id)]->{\n    _id,\n    title,\n    link,\n    epitaph,\n    cover,\n    abandonedFor->{ _id, title }\n  }\n}': GRAVEYARD_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

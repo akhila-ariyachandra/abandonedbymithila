@@ -3,6 +3,7 @@ import Image from "next/image";
 export type Grave = {
   _id: string;
   title: string;
+  link: string;
   epitaph: string | null;
   coverUrl: string | null;
   abandonedFor: { _id: string; title: string } | null;
@@ -39,7 +40,11 @@ export function GraveEntry({ grave, successorIsVisible }: GraveEntryProps) {
         </div>
       )}
       <div className="min-w-0">
-        <h2 className="text-xl font-semibold text-balance wrap-anywhere">{grave.title}</h2>
+        <h2 className="text-xl font-semibold text-balance wrap-anywhere">
+          <a className="text-foreground" href={grave.link}>
+            {grave.title}
+          </a>
+        </h2>
         {abandonedFor && (
           <p className="mt-1 wrap-anywhere text-muted">
             Abandoned for{" "}

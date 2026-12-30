@@ -11,6 +11,12 @@ export const game = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "link",
+      description: "The game's website or store page. Its title links here.",
+      type: "url",
+      validation: (rule) => rule.required().uri({ scheme: ["https", "http"] }),
+    }),
+    defineField({
       name: "cover",
       title: "Cover art",
       type: "image",

@@ -6,6 +6,7 @@ export const GRAVEYARD_QUERY = defineQuery(`*[_id == "graveyard"][0]{
   "games": games[defined(@->_id)]->{
     _id,
     title,
+    link,
     epitaph,
     cover,
     abandonedFor->{ _id, title }

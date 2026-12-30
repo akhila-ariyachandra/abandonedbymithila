@@ -101,6 +101,13 @@
         },
         "optional": false
       },
+      "link": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": false
+      },
       "cover": {
         "type": "objectAttribute",
         "value": {
