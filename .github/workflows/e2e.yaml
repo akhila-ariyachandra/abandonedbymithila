@@ -1,0 +1,94 @@
+name: E2E Tests
+on:
+  # Vercel sends this for every environment, production included.
+  repository_dispatch:
+    types:
+      - vercel.deployment.success
+concurrency:
+  # Cancel a stale run if a newer deployment of the same commit to the same environment succeeds
+  group: ${{ github.workflow }}-${{ github.event.client_payload.environment }}-${{ github.event.client_payload.git.sha }}
+  cancel-in-progress: true
+permissions:
+  actions: read
+  contents: read
+  statuses: write
+jobs:
+  e2e:
+    name: E2E Tests
+    timeout-minutes: 30
+    runs-on: ubuntu-22.04
+    env:
+      STATUS_SHA: ${{ github.event.client_payload.git.sha }}
+      # One per environment, so a production result never replaces a preview one on the same commit.
+      STATUS_CONTEXT: E2E Tests (${{ github.event.client_payload.environment }})
+    steps:
+      # Commit statuses link to one URL. Use this job's page rather than the run's, so "Details" opens
+      # the Playwright output directly.
+      - name: Resolve job URL
+        id: job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          job_url=$(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name == "E2E Tests") | .html_url') || job_url=""
+          echo "url=${job_url:-$run_url}" >> "$GITHUB_OUTPUT"
+
+      # repository_dispatch runs against the default branch, so the automatic check never lands on the
+      # deployed commit. Report a status on that commit instead.
+      - name: Set commit status to pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_URL: ${{ steps.job.outputs.url }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$STATUS_SHA" \
+            -f state=pending \
+            -f context="$STATUS_CONTEXT" \
+            -f description="Running Playwright tests" \
+            -f target_url="$JOB_URL"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.client_payload.git.sha }}
+          persist-credentials: false
+
+      - uses: pnpm/setup@v3
+        with:
+          cache: true
+
+      - name: Install Playwright Browsers
+        run: pnpm exec playwright install --with-deps
+
+      - name: Run Playwright tests
+        run: pnpm run test:e2e
+        env:
+          BASE_URL: ${{ github.event.client_payload.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+
+      - name: Set commit status to result
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_URL: ${{ steps.job.outputs.url }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          case "$JOB_STATUS" in
+            success) state=success ;;
+            cancelled) state=error ;;
+            *) state=failure ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$STATUS_SHA" \
+            -f state="$state" \
+            -f context="$STATUS_CONTEXT" \
+            -f description="Playwright tests: $JOB_STATUS" \
+            -f target_url="$JOB_URL"

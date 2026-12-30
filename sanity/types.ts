@@ -314,10 +314,16 @@ export type GRAVEYARD_QUERY_RESULT =
     }
   | null;
 
+// Source: sanity/queries.ts
+// Variable: LAST_UPDATED_QUERY
+// Query: *[  _id == "graveyard" ||  (_type == "game" && _id in *[_id == "graveyard"][0].games[]._ref)] | order(_updatedAt desc)[0]._updatedAt
+export type LAST_UPDATED_QUERY_RESULT = string | null;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '*[_id == "graveyard"][0]{\n  photo{ ..., "blurDataUrl": asset->metadata.lqip },\n  intro,\n  nowPlaying{\n    "title": game->title,\n    "cover": game->cover,\n    remark\n  },\n  "games": games[defined(@->_id)]->{\n    _id,\n    title,\n    link,\n    epitaph,\n    cover,\n    abandonedFor->{ _id, title }\n  },\n  "reserved": reserved[defined(game->_id)]{\n    "_id": game->_id,\n    "title": game->title,\n    description\n  }\n}': GRAVEYARD_QUERY_RESULT;
+    '*[\n  _id == "graveyard" ||\n  (_type == "game" && _id in *[_id == "graveyard"][0].games[]._ref)\n] | order(_updatedAt desc)[0]._updatedAt': LAST_UPDATED_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

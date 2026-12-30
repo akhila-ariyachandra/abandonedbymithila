@@ -3,12 +3,21 @@ import eslintReact from "@eslint-react/eslint-plugin";
 import eslint from "@eslint/js";
 import stylistic from "@stylistic/eslint-plugin";
 import nextVitals from "eslint-config-next/core-web-vitals";
+import playwright from "eslint-plugin-playwright";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
   {
-    ignores: [".next/**", "out/**", "build/**", "next-env.d.ts", "sanity/types.ts"],
+    ignores: [
+      ".next/**",
+      "out/**",
+      "build/**",
+      "next-env.d.ts",
+      "sanity/types.ts",
+      "playwright-report/**",
+      "test-results/**",
+    ],
   },
   eslint.configs.recommended,
   {
@@ -63,5 +72,9 @@ export default defineConfig(
   {
     files: ["**/*.{js,cjs,mjs}"],
     extends: [tseslint.configs.disableTypeChecked, eslintReact.configs["disable-type-checked"]],
+  },
+  {
+    files: ["e2e/**"],
+    extends: [playwright.configs["flat/recommended"]],
   },
 );

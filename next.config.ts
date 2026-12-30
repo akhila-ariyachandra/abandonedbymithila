@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // Next.js advises against this in production, but the E2E tests check instant navigation on every
+    // deployment. It only lets a visitor pause dynamic content in their own browser.
+    exposeTestingApiInProductionBuild: true,
   },
   reactStrictMode: true,
   reactCompiler: true,

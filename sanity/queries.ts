@@ -25,3 +25,9 @@ export const GRAVEYARD_QUERY = defineQuery(`*[_id == "graveyard"][0]{
     description
   }
 }`);
+
+/** When the graveyard, or any game in its list of abandoned games, was last changed. */
+export const LAST_UPDATED_QUERY = defineQuery(`*[
+  _id == "graveyard" ||
+  (_type == "game" && _id in *[_id == "graveyard"][0].games[]._ref)
+] | order(_updatedAt desc)[0]._updatedAt`);

@@ -1,0 +1,39 @@
+name: Code Quality checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  # Rerun check when the PR is updated, https://stackoverflow.com/a/72408109
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    name: Code Quality
+    timeout-minutes: 15
+    runs-on: ubuntu-22.04
+    env:
+      # sanity/env.ts requires these, but no check here contacts Sanity.
+      NEXT_PUBLIC_SANITY_PROJECT_ID: placeholder
+      NEXT_PUBLIC_SANITY_DATASET: placeholder
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - uses: pnpm/setup@v3
+        with:
+          cache: true
+
+      - name: Run Knip
+        run: pnpm run knip
+
+      - name: Check formatting
+        run: pnpm run format:check
+
+      - name: Type checking
+        run: pnpm run typecheck
+
+      - name: Linting
+        run: pnpm run lint
