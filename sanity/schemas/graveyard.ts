@@ -10,6 +10,16 @@ export const graveyard = defineType({
       title: "Photo of Mithila",
       type: "image",
       options: { hotspot: true },
+      validation: (rule) => rule.required().assetRequired(),
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alternative text",
+          description: "Describes the photo for people who can't see it.",
+          type: "string",
+          validation: (rule) => rule.required(),
+        }),
+      ],
     }),
     defineField({
       name: "intro",
@@ -20,20 +30,15 @@ export const graveyard = defineType({
     defineField({
       name: "nowPlaying",
       title: "Now playing",
-      description:
-        "The card next to him at the top. Leave the game empty to use the first reserved plot.",
+      description: "The card next to him at the top. It shows the game's cover art.",
       type: "object",
+      validation: (rule) => rule.required(),
       fields: [
         defineField({
           name: "game",
           type: "reference",
           to: [{ type: "game" }],
-        }),
-        defineField({
-          name: "thumbnail",
-          description: "Shown as a small square. Leave empty to use the game's cover art.",
-          type: "image",
-          options: { hotspot: true },
+          validation: (rule) => rule.required(),
         }),
         defineField({
           name: "remark",

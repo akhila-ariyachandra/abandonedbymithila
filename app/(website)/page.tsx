@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { Graveyard } from "@/components/graveyard";
 import { findReservedPlots } from "@/components/reserved-plots";
 import { SiteHeader } from "@/components/site-header";
-import thinkingPhoto from "@/public/graveyard/thinking.webp";
 import { imageUrl } from "@/sanity/image";
 import { getDynamicFetchOptions, sanityFetch, type DynamicFetchOptions } from "@/sanity/live";
 import { GRAVEYARD_QUERY } from "@/sanity/queries";
@@ -42,31 +41,35 @@ async function CachedHomePage({ perspective, stega }: DynamicFetchOptions) {
   cacheLife({ revalidate: 300 });
 
   const { data } = await sanityFetch({ query: GRAVEYARD_QUERY, perspective, stega });
-  const graves = (data?.games ?? []).map(({ cover, abandonedFor, ...game }) => ({
+  const graves = (data?.games ?? []).map(({ cover, ...game }) => ({
     ...game,
     coverUrl: cover?.asset ? imageUrl(cover, 432, 648) : null,
-    abandonedFor: abandonedFor && withThumbnail(abandonedFor),
   }));
 
-  const reservedPlots = findReservedPlots(graves, (data?.reserved ?? []).map(withThumbnail));
+  const reservedPlots = findReservedPlots(graves, data?.reserved ?? []);
 
-  // Take the name and the picture from the same game, or one could end up next to the other's.
+  // Required in the Studio too, but a draft can still be missing it.
   const playing = data?.nowPlaying;
-  const nowPlaying = {
-    title: playing?.title ?? reservedPlots[0]?.title,
-    thumbnailUrl:
-      thumbnailUrl(playing?.cover) ??
-      (playing?.title ? null : (reservedPlots[0]?.thumbnailUrl ?? null)),
-    remark: playing?.remark ?? DEFAULT_REMARK,
-  };
+  const nowPlaying = playing?.title
+    ? {
+        title: playing.title,
+        thumbnailUrl: playing.cover?.asset ? imageUrl(playing.cover, 168, 168) : null,
+        remark: playing.remark ?? DEFAULT_REMARK,
+      }
+    : null;
+
+  // The Studio won't publish without a photo, but a draft can still be missing one.
+  const photo = data?.photo?.asset
+    ? {
+        url: imageUrl(data.photo, 1000, 911),
+        alt: data.photo.alt,
+        blurDataUrl: data.photo.blurDataUrl,
+      }
+    : null;
 
   return (
     <div className="relative isolate overflow-x-clip">
-      <SiteHeader
-        intro={data?.intro ?? DEFAULT_INTRO}
-        photo={data?.photo?.asset ? imageUrl(data.photo, 1000, 911) : thinkingPhoto}
-        nowPlaying={nowPlaying}
-      />
+      <SiteHeader intro={data?.intro ?? DEFAULT_INTRO} photo={photo} nowPlaying={nowPlaying} />
       <main className="pt-8 pb-20">
         <div className="mx-auto max-w-7xl px-6 sm:px-8">
           <Graveyard graves={graves} reservedPlots={reservedPlots} />
@@ -87,14 +90,4 @@ async function CachedHomePage({ perspective, stega }: DynamicFetchOptions) {
       </footer>
     </div>
   );
-}
-
-type Cover = Parameters<typeof imageUrl>[0] & { asset?: unknown };
-
-function withThumbnail<Game extends { cover: Cover | null }>({ cover, ...game }: Game) {
-  return { ...game, thumbnailUrl: thumbnailUrl(cover) };
-}
-
-function thumbnailUrl(cover: Cover | null | undefined) {
-  return cover?.asset ? imageUrl(cover, 168, 168) : null;
 }

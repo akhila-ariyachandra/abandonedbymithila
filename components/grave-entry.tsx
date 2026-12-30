@@ -14,7 +14,7 @@ export type Grave = {
   link: string;
   epitaph: string | null;
   coverUrl: string | null;
-  abandonedFor: { _id: string; title: string; thumbnailUrl: string | null } | null;
+  abandonedFor: { _id: string; title: string } | null;
 };
 
 const STONES = [

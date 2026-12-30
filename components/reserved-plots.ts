@@ -3,7 +3,6 @@ import { type Grave } from "./grave-entry";
 export type ReservedPlot = {
   id: string;
   title: string;
-  thumbnailUrl: string | null;
   description: string | null;
   /** The games he left for this one. */
   leftBehind: string[];
@@ -12,7 +11,6 @@ export type ReservedPlot = {
 type ReservedInStudio = {
   _id: string;
   title: string;
-  thumbnailUrl: string | null;
   description: string | null;
 };
 
@@ -21,9 +19,9 @@ export function findReservedPlots(graves: Grave[], reservedInStudio: ReservedInS
   const buriedIds = new Set(graves.map((grave) => grave._id));
   const plots = new Map<string, ReservedPlot>();
 
-  for (const { _id, title, thumbnailUrl, description } of reservedInStudio) {
+  for (const { _id, title, description } of reservedInStudio) {
     if (!buriedIds.has(_id) && !plots.has(_id)) {
-      plots.set(_id, { id: _id, title, thumbnailUrl, description, leftBehind: [] });
+      plots.set(_id, { id: _id, title, description, leftBehind: [] });
     }
   }
 
@@ -35,7 +33,6 @@ export function findReservedPlots(graves: Grave[], reservedInStudio: ReservedInS
     const plot = plots.get(abandonedFor._id) ?? {
       id: abandonedFor._id,
       title: abandonedFor.title,
-      thumbnailUrl: abandonedFor.thumbnailUrl,
       description: null,
       leftBehind: [],
     };

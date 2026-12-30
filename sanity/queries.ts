@@ -1,11 +1,11 @@
 import { defineQuery } from "next-sanity";
 
 export const GRAVEYARD_QUERY = defineQuery(`*[_id == "graveyard"][0]{
-  photo,
+  photo{ ..., "blurDataUrl": asset->metadata.lqip },
   intro,
   nowPlaying{
     "title": game->title,
-    "cover": select(defined(thumbnail.asset) => thumbnail, game->cover),
+    "cover": game->cover,
     remark
   },
   "games": games[defined(@->_id)]->{
@@ -14,12 +14,11 @@ export const GRAVEYARD_QUERY = defineQuery(`*[_id == "graveyard"][0]{
     link,
     epitaph,
     cover,
-    abandonedFor->{ _id, title, cover }
+    abandonedFor->{ _id, title }
   },
   "reserved": reserved[defined(game->_id)]{
     "_id": game->_id,
     "title": game->title,
-    "cover": game->cover,
     description
   }
 }`);
