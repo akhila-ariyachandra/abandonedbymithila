@@ -8,17 +8,23 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
+    "typegen": "sanity schema extract --path sanity/schema.json --enforce-required-fields --force && sanity typegen generate",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "knip": "knip"
   },
   "dependencies": {
+    "@sanity/client": "8.18.0",
+    "@sanity/image-url": "2.2.0",
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/react": "0.1.0-beta.26",
     "next": "16.5.3",
+    "next-sanity": "13.6.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sanity": "7.1.0",
+    "styled-components": "6.7.0"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "5.30.8",

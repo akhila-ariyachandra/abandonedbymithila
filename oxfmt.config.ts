@@ -16,5 +16,7 @@ export default defineConfig({
     "public",
     ".agents/skills",
     ".claude/skills",
+    "sanity/schema.json",
+    "sanity/types.ts",
   ],
 });

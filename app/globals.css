@@ -2,27 +2,37 @@
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-grenze-gotisch);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-ground: #141c1b;
+  --color-foreground: #e9ece6;
+  --color-muted: #a5b0aa;
+  --color-line: #2f3b38;
+  --color-edge: #71807a;
+  --color-stone: #b4b9b3;
+  --color-ink: #1c2422;
+  --color-grass: #3f6b45;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background: var(--color-ground);
+    color: var(--color-foreground);
+    font-family: var(--font-sans), sans-serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
