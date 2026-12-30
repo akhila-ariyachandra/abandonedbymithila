@@ -18,16 +18,16 @@ export const game = defineType({
     }),
     defineField({
       name: "epitaph",
-      description: "A few last words for the tombstone.",
+      description: "A few last words for the game.",
       type: "text",
       rows: 3,
-      validation: (rule) => rule.max(200).warning("Long epitaphs make for very tall tombstones."),
+      validation: (rule) => rule.max(200).warning("Keep it short enough to read at a glance."),
     }),
     defineField({
       name: "abandonedFor",
       title: "Abandoned for",
       description:
-        "Optional. The game he left this one for. It only gets its own tombstone once it is added to the graveyard.",
+        "Optional. The game he left this one for. It only gets its own entry once it is added to the graveyard.",
       type: "reference",
       to: [{ type: "game" }],
       options: {

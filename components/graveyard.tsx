@@ -3,7 +3,7 @@
 import { Input } from "@ui-sdk/react/input";
 import { useState } from "react";
 
-import { Tombstone, type Grave } from "./tombstone";
+import { GraveEntry, type Grave } from "./grave-entry";
 
 export function Graveyard({ graves }: { graves: Grave[] }) {
   const [search, setSearch] = useState("");
@@ -24,7 +24,7 @@ export function Graveyard({ graves }: { graves: Grave[] }) {
 
   return (
     <>
-      <div className="mb-10 flex flex-col items-center gap-3">
+      <div className="mb-6 flex flex-col items-center gap-3">
         <Input
           type="search"
           aria-label="Search the graveyard"
@@ -44,9 +44,9 @@ export function Graveyard({ graves }: { graves: Grave[] }) {
           Nothing buried under that name. He may still be playing it.
         </p>
       ) : (
-        <ul className="grid grid-cols-1 items-end gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((grave) => (
-            <Tombstone
+            <GraveEntry
               key={grave._id}
               grave={grave}
               successorIsVisible={!!grave.abandonedFor && visibleIds.has(grave.abandonedFor._id)}

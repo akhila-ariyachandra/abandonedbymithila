@@ -40,7 +40,7 @@ async function CachedHomePage({ perspective, stega }: DynamicFetchOptions) {
   const { data } = await sanityFetch({ query: GRAVEYARD_QUERY, perspective, stega });
   const graves = (data?.games ?? []).map(({ cover, ...game }) => ({
     ...game,
-    coverUrl: cover?.asset ? imageUrl(cover, 480, 270) : null,
+    coverUrl: cover?.asset ? imageUrl(cover, 192, 288) : null,
   }));
 
   return (
