@@ -1,0 +1,7 @@
+import type { KnipConfig } from "knip";
+
+const config: KnipConfig = {
+  project: ["app/**/*.{ts,tsx,css}", "components/**/*.{ts,tsx}", "lib/**/*.{ts,tsx}"],
+};
+
+export default config;

@@ -5,9 +5,11 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  reactStrictMode: true,
+  reactCompiler: true,
+  typedRoutes: true,
   cacheComponents: true,
   partialPrefetching: true,
-  reactCompiler: true,
   turbopack: {
     rules: {
       "*.css": {
